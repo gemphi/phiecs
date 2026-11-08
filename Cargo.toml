@@ -4,6 +4,11 @@ version = "0.1.0"
 edition = "2024"
 description = "An entity-component-system for language: words as entities, relations as edges, conditions as state, and a quest that learns them by asking."
 
+# helix: write a .chroma as a helix tree, or read one back (moved from phiano, 14.3).
+[[bin]]
+name = "helix"
+path = "src/bin/helix/main.rs"
+
 [dependencies]
 # The one seed (docs/159): a word's starting angles come from phinet so the
 # same word has the same angles in every phasor of the workspace.
