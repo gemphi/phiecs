@@ -60,6 +60,7 @@
 
 pub mod agent;
 pub mod aspect;
+pub mod being;
 pub mod condition;
 pub mod entity;
 pub mod eye;
