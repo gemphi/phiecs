@@ -58,6 +58,7 @@
 //! assert_eq!(world.calls_for(cat, on).first().map(|(w, _)| *w), Some(mat));
 //! ```
 
+pub mod agent;
 pub mod aspect;
 pub mod condition;
 pub mod entity;
