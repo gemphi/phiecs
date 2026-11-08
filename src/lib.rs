@@ -62,6 +62,7 @@ pub mod agent;
 pub mod aspect;
 pub mod condition;
 pub mod entity;
+pub mod eye;
 pub mod persona;
 pub mod phasor;
 pub mod quest;
