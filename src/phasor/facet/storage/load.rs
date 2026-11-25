@@ -3,6 +3,38 @@ use super::*;
 
 impl Storage {
 
+    /// A loaded body become a facet: the words interned, the lexicon keyed
+    /// by the word again, the tables as they were written. Four versions
+    /// built this the same way, differing only in how a phasor was packed
+    /// and whether relations were written, so the phasor says
+    /// [`IntoPhasor`] for itself and the relations are the caller's.
+    fn facet<P: IntoPhasor>(
+        words: Vec<String>,
+        lexicon: Vec<(WordId, P)>,
+        bigrams: Vec<(WordId, Vec<(WordId, u32)>)>,
+        trigrams: Vec<TrigramRow>,
+        phase_lags: Vec<((WordId, WordId), f32)>,
+        grounded_version: u32,
+        relations: RelationVocab,
+    ) -> Facet {
+        let vocab = Vocab::from_words(words);
+        let lexicon = lexicon
+            .into_iter()
+            .filter_map(|(id, p)| vocab.word(id).map(|w| (w.to_string(), p.into_phasor())))
+            .collect();
+        Facet {
+            lexicon,
+            vocab,
+            bigrams: bigrams.into_iter().collect(),
+            trigrams: trigrams.into_iter().collect(),
+            phase_lags: phase_lags.into_iter().collect(),
+            grounded_version,
+            relations,
+            sample_pool: Vec::new(),
+            relation_pool: Vec::new(),
+        }
+    }
+
     /// Loads a facet, migrating older formats forward.
     pub fn load(path: &str) -> Result<Facet> {
         let file = File::open(path)?;
@@ -31,87 +63,23 @@ impl Storage {
             6 => {
                 let b: BodyV6 = bincode::deserialize_from(&mut reader)
                     .map_err(Error::other)?;
-                let vocab = Vocab::from_words(b.words);
-                let lexicon = b
-                    .lexicon
-                    .into_iter()
-                    .filter_map(|(id, p)| vocab.word(id).map(|w| (w.to_string(), p.into_phasor())))
-                    .collect();
-                Ok(Facet {
-                    lexicon,
-                    vocab,
-                    bigrams: b.bigrams.into_iter().collect(),
-                    trigrams: b.trigrams.into_iter().collect(),
-                    phase_lags: b.phase_lags.into_iter().collect(),
-                    grounded_version: b.grounded_version,
-                    relations: RelationVocab::from_entries(b.relations),
-                    sample_pool: Vec::new(),
-                    relation_pool: Vec::new(),
-                })
+                Ok(Self::facet(b.words, b.lexicon, b.bigrams, b.trigrams, b.phase_lags, b.grounded_version, RelationVocab::from_entries(b.relations)))
             }
             5 => {
                 let b: BodyV5 = bincode::deserialize_from(&mut reader)
                     .map_err(Error::other)?;
-                let vocab = Vocab::from_words(b.words);
-                let lexicon = b
-                    .lexicon
-                    .into_iter()
-                    .filter_map(|(id, p)| vocab.word(id).map(|w| (w.to_string(), p.into_phasor())))
-                    .collect();
-                Ok(Facet {
-                    lexicon,
-                    vocab,
-                    bigrams: b.bigrams.into_iter().collect(),
-                    trigrams: b.trigrams.into_iter().collect(),
-                    phase_lags: b.phase_lags.into_iter().collect(),
-                    grounded_version: b.grounded_version,
-                    relations: RelationVocab::from_entries(b.relations),
-                    sample_pool: Vec::new(),
-                    relation_pool: Vec::new(),
-                })
+                Ok(Self::facet(b.words, b.lexicon, b.bigrams, b.trigrams, b.phase_lags, b.grounded_version, RelationVocab::from_entries(b.relations)))
             }
             4 => {
                 let b: BodyV4 = bincode::deserialize_from(&mut reader)
                     .map_err(Error::other)?;
-                let vocab = Vocab::from_words(b.words);
-                let lexicon = b
-                    .lexicon
-                    .into_iter()
-                    .filter_map(|(id, p)| vocab.word(id).map(|w| (w.to_string(), p.into_phasor())))
-                    .collect();
-                Ok(Facet {
-                    lexicon,
-                    vocab,
-                    bigrams: b.bigrams.into_iter().collect(),
-                    trigrams: b.trigrams.into_iter().collect(),
-                    phase_lags: b.phase_lags.into_iter().collect(),
-                    grounded_version: b.grounded_version,
-                    relations: RelationVocab::from_entries(b.relations),
-                    sample_pool: Vec::new(),
-                    relation_pool: Vec::new(),
-                })
+                Ok(Self::facet(b.words, b.lexicon, b.bigrams, b.trigrams, b.phase_lags, b.grounded_version, RelationVocab::from_entries(b.relations)))
             }
             3 => {
                 let b: BodyV3 = bincode::deserialize_from(&mut reader)
                     .map_err(Error::other)?;
                 eprintln!("  [migrate] v3 model has no relation evidence; channels will fill on the next training pass");
-                let vocab = Vocab::from_words(b.words);
-                let lexicon = b
-                    .lexicon
-                    .into_iter()
-                    .filter_map(|(id, p)| vocab.word(id).map(|w| (w.to_string(), p.into_phasor())))
-                    .collect();
-                Ok(Facet {
-                    lexicon,
-                    vocab,
-                    bigrams: b.bigrams.into_iter().collect(),
-                    trigrams: b.trigrams.into_iter().collect(),
-                    phase_lags: b.phase_lags.into_iter().collect(),
-                    grounded_version: b.grounded_version,
-                    relations: RelationVocab::default(),
-                    sample_pool: Vec::new(),
-                    relation_pool: Vec::new(),
-                })
+                Ok(Self::facet(b.words, b.lexicon, b.bigrams, b.trigrams, b.phase_lags, b.grounded_version, RelationVocab::default()))
             }
             2 => {
                 let b: BodyV2 = bincode::deserialize_from(&mut reader)

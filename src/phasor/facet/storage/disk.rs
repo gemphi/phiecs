@@ -1,14 +1,22 @@
 #[allow(unused_imports)]
 use super::*;
 
-impl DiskPhasor {
-    pub(super) fn into_phasor(self) -> SpectralPhasor {
+/// What every written phasor can do: become the phasor it was. The layouts
+/// differ by version (packed channels, then a target side, then evidence
+/// widened), so each says this for itself and the readers that take any of
+/// them ask for this and nothing more.
+pub(crate) trait IntoPhasor {
+    fn into_phasor(self) -> SpectralPhasor;
+}
+
+impl IntoPhasor for DiskPhasor {
+    fn into_phasor(self) -> SpectralPhasor {
         SpectralPhasor::from_packed(self.packed, self.amplitude as f64, self.band_n, self.count)
     }
 }
 
-impl DiskPhasorV4 {
-    pub(super) fn into_phasor(self) -> SpectralPhasor {
+impl IntoPhasor for DiskPhasorV4 {
+    fn into_phasor(self) -> SpectralPhasor {
         SpectralPhasor::from_packed_with_evidence(
             self.packed,
             widen_evidence(self.evid),
@@ -19,8 +27,8 @@ impl DiskPhasorV4 {
     }
 }
 
-impl DiskPhasorV5 {
-    pub(super) fn into_phasor(self) -> SpectralPhasor {
+impl IntoPhasor for DiskPhasorV5 {
+    fn into_phasor(self) -> SpectralPhasor {
         SpectralPhasor::from_packed_sides(
             self.packed,
             self.tgt,
@@ -44,13 +52,16 @@ impl DiskPhasorV6 {
         }
     }
 
-    pub(super) fn into_phasor(self) -> SpectralPhasor {
+}
+
+impl IntoPhasor for DiskPhasorV6 {
+    fn into_phasor(self) -> SpectralPhasor {
         SpectralPhasor::from_packed_sides(self.packed, self.tgt, self.evid, self.amplitude as f64, self.band_n, self.count)
     }
 }
 
-impl LegacyPhasor {
-    pub(super) fn into_phasor(self) -> SpectralPhasor {
+impl IntoPhasor for LegacyPhasor {
+    fn into_phasor(self) -> SpectralPhasor {
         let mut p = SpectralPhasor::from_packed(self.packed, self.amplitude, self.band_n, self.count);
         if p.channels_unset() {
             p.phase = self.phase;
