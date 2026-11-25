@@ -82,10 +82,18 @@ pub(super) struct BodyV6Ref<'a> {
     pub(super) relations: Vec<(String, usize)>,
 }
 
+/// A written body read back: the words, the lexicon keyed by word id, the
+/// three tables, the grounded version and the relation inventory.
+///
+/// v6, v5 and v4 are this body with their own phasor layout and nothing
+/// else different, so each is this type under its own name. bincode writes
+/// a struct's fields in order and reads them the same way, so saying the
+/// body once does not move a byte - `the_written_bytes_are_the_format`
+/// holds the save to that.
 #[derive(Deserialize)]
-pub(super) struct BodyV6 {
+pub(super) struct Body<P> {
     pub(super) words: Vec<String>,
-    pub(super) lexicon: Vec<(WordId, DiskPhasorV6)>,
+    pub(super) lexicon: Vec<(WordId, P)>,
     pub(super) bigrams: Vec<(WordId, Vec<(WordId, u32)>)>,
     pub(super) trigrams: Vec<TrigramRow>,
     pub(super) phase_lags: Vec<((WordId, WordId), f32)>,
@@ -93,28 +101,12 @@ pub(super) struct BodyV6 {
     pub(super) relations: Vec<(String, usize)>,
 }
 
-#[allow(dead_code)]
-#[derive(Serialize)]
-pub(super) struct BodyV5Ref<'a> {
-    pub(super) words: &'a [String],
-    pub(super) lexicon: Vec<(WordId, DiskPhasorV5)>,
-    pub(super) bigrams: Vec<(WordId, &'a Vec<(WordId, u32)>)>,
-    pub(super) trigrams: Vec<TrigramRowRef<'a>>,
-    pub(super) phase_lags: Vec<((WordId, WordId), f32)>,
-    pub(super) grounded_version: u32,
-    pub(super) relations: Vec<(String, usize)>,
-}
-
-#[derive(Deserialize)]
-pub(super) struct BodyV5 {
-    pub(super) words: Vec<String>,
-    pub(super) lexicon: Vec<(WordId, DiskPhasorV5)>,
-    pub(super) bigrams: Vec<(WordId, Vec<(WordId, u32)>)>,
-    pub(super) trigrams: Vec<TrigramRow>,
-    pub(super) phase_lags: Vec<((WordId, WordId), f32)>,
-    pub(super) grounded_version: u32,
-    pub(super) relations: Vec<(String, usize)>,
-}
+/// v6: the target side written beside the packed channels.
+pub(super) type BodyV6 = Body<DiskPhasorV6>;
+/// v5: evidence in the narrower word count.
+pub(super) type BodyV5 = Body<DiskPhasorV5>;
+/// v4: evidence, and the relation inventory first written.
+pub(super) type BodyV4 = Body<DiskPhasorV4>;
 
 /// The phasor layout v1 and v2 bodies were written with, before evidence.
 ///
@@ -134,28 +126,8 @@ pub(super) struct LegacyPhasor {
 
 // ── v4: evidence + relation inventory ──────────────────────────────────────
 
-#[allow(dead_code)]
-#[derive(Serialize)]
-pub(super) struct BodyV4Ref<'a> {
-    pub(super) words: &'a [String],
-    pub(super) lexicon: Vec<(WordId, DiskPhasorV4)>,
-    pub(super) bigrams: Vec<(WordId, &'a Vec<(WordId, u32)>)>,
-    pub(super) trigrams: Vec<TrigramRowRef<'a>>,
-    pub(super) phase_lags: Vec<((WordId, WordId), f32)>,
-    pub(super) grounded_version: u32,
-    pub(super) relations: Vec<(String, usize)>,
-}
-
-#[derive(Deserialize)]
-pub(super) struct BodyV4 {
-    pub(super) words: Vec<String>,
-    pub(super) lexicon: Vec<(WordId, DiskPhasorV4)>,
-    pub(super) bigrams: Vec<(WordId, Vec<(WordId, u32)>)>,
-    pub(super) trigrams: Vec<TrigramRow>,
-    pub(super) phase_lags: Vec<((WordId, WordId), f32)>,
-    pub(super) grounded_version: u32,
-    pub(super) relations: Vec<(String, usize)>,
-}
+// v4 and v5 are read, never written: v6 is the only format this build
+// saves, so the bodies that wrote them are gone (2026-11-25).
 
 // ── v3: interned ───────────────────────────────────────────────────────────
 
