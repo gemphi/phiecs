@@ -12,7 +12,7 @@
 //! generation field is therefore deliberately absent — do not add it back.
 
 mod set;
-pub use set::Lexicon;
+pub use set::{Id, Lexicon};
 
 /// One word of a language: an opaque id issued by a [`Lexicon`].
 ///

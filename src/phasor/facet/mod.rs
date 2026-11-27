@@ -53,11 +53,7 @@ pub type WordId = u32;
 /// the overwhelming majority of a 92 MB artifact, against a documented 2–12 MB
 /// target — and `trigram_candidates` allocated a fresh `format!("{} {}", a, b)`
 /// on every *lookup*, once per candidate per generated token.
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-pub struct Vocab {
-    pub(super) ids: HashMap<String, WordId>,
-    pub(super) words: Vec<String>,
-}
+pub type Vocab = crate::word::Lexicon<WordId>;
 
 /// Tally needed to score one n-gram continuation.
 #[derive(Debug, Clone, Copy)]

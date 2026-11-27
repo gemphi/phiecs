@@ -36,7 +36,7 @@ impl Facet {
     /// Candidate next words given a current word, with their counts.
     /// Only returns words that exist in the lexicon.
     pub fn next_word_candidates(&self, current: &str) -> Vec<(String, u32)> {
-        let id = match self.vocab.id(current) {
+        let id = match self.vocab.get(current) {
             Some(i) => i,
             None => return Vec::new(),
         };
@@ -44,7 +44,7 @@ impl Facet {
             None => Vec::new(),
             Some(list) => list
                 .iter()
-                .filter_map(|(wid, c)| self.vocab.word(*wid).map(|w| (w, *c)))
+                .filter_map(|(wid, c)| self.vocab.spelling(*wid).map(|w| (w, *c)))
                 .filter(|(w, _)| self.lexicon.contains_key(*w))
                 .map(|(w, c)| (w.to_string(), c))
                 .collect(),
@@ -57,7 +57,7 @@ impl Facet {
     /// joined `String` on every call — which, in the decode loop, was one heap
     /// allocation per candidate per generated token.
     pub fn trigram_candidates(&self, word_a: &str, word_b: &str) -> Vec<(String, u32)> {
-        let key = match (self.vocab.id(word_a), self.vocab.id(word_b)) {
+        let key = match (self.vocab.get(word_a), self.vocab.get(word_b)) {
             (Some(a), Some(b)) => (a, b),
             _ => return Vec::new(),
         };
@@ -65,7 +65,7 @@ impl Facet {
             None => Vec::new(),
             Some(list) => list
                 .iter()
-                .filter_map(|(wid, c)| self.vocab.word(*wid).map(|w| (w, *c)))
+                .filter_map(|(wid, c)| self.vocab.spelling(*wid).map(|w| (w, *c)))
                 .filter(|(w, _)| self.lexicon.contains_key(*w))
                 .map(|(w, c)| (w.to_string(), c))
                 .collect(),
@@ -91,9 +91,9 @@ impl Facet {
 
     /// Tally for one bigram continuation, or `None` if the context is unseen.
     pub fn bigram_stats(&self, word_a: &str, word_b: &str) -> Option<NgramStat> {
-        let a = self.vocab.id(word_a)?;
+        let a = self.vocab.get(word_a)?;
         let list = self.bigrams.get(&a)?;
-        let b = self.vocab.id(word_b);
+        let b = self.vocab.get(word_b);
         Some(NgramStat {
             count: b.map(|b| lookup(list, b)).unwrap_or(0),
             total: total_of(list),
@@ -103,9 +103,9 @@ impl Facet {
 
     /// Tally for one trigram continuation, or `None` if the context is unseen.
     pub fn trigram_stats(&self, word_a: &str, word_b: &str, word_c: &str) -> Option<NgramStat> {
-        let key = (self.vocab.id(word_a)?, self.vocab.id(word_b)?);
+        let key = (self.vocab.get(word_a)?, self.vocab.get(word_b)?);
         let list = self.trigrams.get(&key)?;
-        let c = self.vocab.id(word_c);
+        let c = self.vocab.get(word_c);
         Some(NgramStat {
             count: c.map(|c| lookup(list, c)).unwrap_or(0),
             total: total_of(list),

@@ -20,7 +20,7 @@ impl Storage {
         let vocab = Vocab::from_words(words);
         let lexicon = lexicon
             .into_iter()
-            .filter_map(|(id, p)| vocab.word(id).map(|w| (w.to_string(), p.into_phasor())))
+            .filter_map(|(id, p)| vocab.spelling(id).map(|w| (w.to_string(), p.into_phasor())))
             .collect();
         Facet {
             lexicon,

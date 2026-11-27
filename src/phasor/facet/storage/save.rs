@@ -16,13 +16,13 @@ impl Storage {
         let mut words: Vec<String> = facet.vocab.words().to_vec();
         let mut extra: HashMap<&str, WordId> = HashMap::new();
         for w in facet.lexicon.keys() {
-            if facet.vocab.id(w).is_none() {
+            if facet.vocab.get(w).is_none() {
                 extra.insert(w.as_str(), words.len() as WordId);
                 words.push(w.clone());
             }
         }
         let id_of = |w: &str| -> WordId {
-            facet.vocab.id(w).unwrap_or_else(|| extra[w])
+            facet.vocab.get(w).unwrap_or_else(|| extra[w])
         };
 
         let body = BodyV6Ref {

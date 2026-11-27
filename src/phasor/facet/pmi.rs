@@ -24,7 +24,7 @@ impl Facet {
         let ca = self.bigram_stats(word_a, word_a).map(|s| s.total).unwrap_or(0) as f64;
         let cb: f64 = self
             .vocab
-            .id(word_b)
+            .get(word_b)
             .map(|bid| {
                 self.bigrams
                     .values()
@@ -87,7 +87,7 @@ impl Facet {
 
     /// Returns the learned syntactic lag β_ij, or the default subject→verb lag.
     pub fn phase_lag(&self, word_a: &str, word_b: &str) -> f64 {
-        match (self.vocab.id(word_a), self.vocab.id(word_b)) {
+        match (self.vocab.get(word_a), self.vocab.get(word_b)) {
             (Some(a), Some(b)) => self
                 .phase_lags
                 .get(&(a, b))
