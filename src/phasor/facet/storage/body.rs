@@ -1,9 +1,15 @@
 #[allow(unused_imports)]
 use super::*;
 
-// ── v1: parsed by hand (see `Storage::read_v1_lexicon`) ────────────────────
+// ── v1 and v2: the string-keyed body ─────────────────────────────────
 
-pub(super) struct V1Body {
+/// The body of a v1 or v2 file: n-grams keyed by the words themselves,
+/// before they were interned. v1 is parsed by hand (`read_v1_lexicon`,
+/// its bincode being fixed-int) and v2 by bincode, and the two said the
+/// same five fields twice. `#[serde(default)]` stood on v2's four: bincode
+/// is positional and reads every field in order, so it never fired.
+#[derive(Deserialize)]
+pub(super) struct StringKeyed {
     pub(super) lexicon: HashMap<String, LegacyPhasor>,
     pub(super) bigrams: HashMap<String, HashMap<String, u32>>,
     pub(super) trigrams: HashMap<String, HashMap<String, u32>>,

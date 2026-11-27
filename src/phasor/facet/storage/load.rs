@@ -82,27 +82,11 @@ impl Storage {
                 Ok(Self::facet(b.words, b.lexicon, b.bigrams, b.trigrams, b.phase_lags, b.grounded_version, RelationVocab::default()))
             }
             2 => {
-                let b: BodyV2 = bincode::deserialize_from(&mut reader)
-                    .map_err(Error::other)?;
+                let b: StringKeyed = bincode::deserialize_from(&mut reader).map_err(Error::other)?;
                 eprintln!("  [migrate] converting v2 string-keyed n-grams to interned ids");
-                Ok(Self::from_string_keyed(
-                    b.lexicon,
-                    b.bigrams,
-                    b.trigrams,
-                    b.phase_lags,
-                    b.grounded_version,
-                ))
+                Ok(Self::from_string_keyed(b))
             }
-            _ => {
-                let b = Self::read_v1_lexicon(&mut reader, header.vocabulary_size)?;
-                Ok(Self::from_string_keyed(
-                    b.lexicon,
-                    b.bigrams,
-                    b.trigrams,
-                    b.phase_lags,
-                    b.grounded_version,
-                ))
-            }
+            _ => Ok(Self::from_string_keyed(Self::read_v1_lexicon(&mut reader, header.vocabulary_size)?)),
         }
     }
 
@@ -120,7 +104,7 @@ impl Storage {
     pub(super) fn read_v1_lexicon<R: std::io::Read>(
         reader: &mut R,
         vocabulary_size: usize,
-    ) -> Result<V1Body> {
+    ) -> Result<StringKeyed> {
         let mut body = Vec::new();
         reader.read_to_end(&mut body)?;
 

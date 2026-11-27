@@ -4,13 +4,8 @@ use super::*;
 impl Storage {
 
     /// Rebuilds an interned facet from the old string-keyed tables.
-    pub(super) fn from_string_keyed(
-        lexicon: HashMap<String, LegacyPhasor>,
-        bigrams: HashMap<String, HashMap<String, u32>>,
-        trigrams: HashMap<String, HashMap<String, u32>>,
-        phase_lags: HashMap<String, HashMap<String, f64>>,
-        grounded_version: u32,
-    ) -> Facet {
+    pub(super) fn from_string_keyed(body: StringKeyed) -> Facet {
+        let StringKeyed { lexicon, bigrams, trigrams, phase_lags, grounded_version } = body;
         let mut facet = Facet::new();
         facet.lexicon = lexicon.into_iter().map(|(w, p)| (w, p.into_phasor())).collect();
         facet.grounded_version = grounded_version;

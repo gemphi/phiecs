@@ -119,7 +119,7 @@ impl<'a> V1Reader<'a> {
         Some(out)
     }
 
-    pub(super) fn parse(body: &'a [u8], record: usize, expected: usize) -> Option<V1Body> {
+    pub(super) fn parse(body: &'a [u8], record: usize, expected: usize) -> Option<StringKeyed> {
         let mut r = V1Reader { body, o: 0 };
         let n = r.u64()? as usize;
         if expected != 0 && n != expected {
@@ -148,7 +148,7 @@ impl<'a> V1Reader<'a> {
         }
         // The lexicon must be followed by either end of file or a table that
         // parses; a wrong record width lands in the middle of a string.
-        let mut v1 = V1Body {
+        let mut v1 = StringKeyed {
             lexicon,
             bigrams: HashMap::new(),
             trigrams: HashMap::new(),

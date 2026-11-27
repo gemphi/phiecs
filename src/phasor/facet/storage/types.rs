@@ -142,17 +142,3 @@ pub(super) struct BodyV3 {
     pub(super) grounded_version: u32,
 }
 
-// ── v2: string-keyed n-grams ───────────────────────────────────────────────
-
-#[derive(Deserialize)]
-pub(super) struct BodyV2 {
-    pub(super) lexicon: HashMap<String, LegacyPhasor>,
-    #[serde(default)]
-    pub(super) bigrams: HashMap<String, HashMap<String, u32>>,
-    #[serde(default)]
-    pub(super) trigrams: HashMap<String, HashMap<String, u32>>,
-    #[serde(default)]
-    pub(super) phase_lags: HashMap<String, HashMap<String, f64>>,
-    #[serde(default)]
-    pub(super) grounded_version: u32,
-}
